@@ -1,0 +1,79 @@
+
+name: Build GT3 Revisited iOS IPA
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  build-ios:
+    name: Build unsigned iPhone IPA
+    runs-on: macos-15
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Show build environment
+        run: |
+          xcodebuild -version
+          cmake --version
+
+      - name: Configure iOS project
+        run: |
+          cmake -S . -B build-ios \
+            -G Xcode \
+            -DCMAKE_SYSTEM_NAME=iOS \
+            -DCMAKE_OSX_DEPLOYMENT_TARGET=16.0
+
+      - name: Compile iOS app
+        run: |
+          cmake --build build-ios \
+            --config Release \
+            --target gt3r \
+            --parallel 4 \
+            -- \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY=""
+
+      - name: Package unsigned IPA
+        run: |
+          set -e
+
+          APP=$(find build-ios \
+            -type d \
+            -name "gt3r.app" \
+            -print -quit)
+
+          if [ -z "$APP" ]; then
+            echo "ERROR: gt3r.app was not found"
+            exit 1
+          fi
+
+          echo "Found app: $APP"
+
+          mkdir -p staging/Payload
+
+          ditto "$APP" staging/Payload/gt3r.app
+
+          ditto -c -k \
+            --sequesterRsrc \
+            --keepParent \
+            staging/Payload \
+            GT3Revisited-unsigned.ipa
+
+          echo "IPA created successfully"
+          ls -lh GT3Revisited-unsigned.ipa
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: GT3Revisited-iOS-IPA
+          path: GT3Revisited-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 14
