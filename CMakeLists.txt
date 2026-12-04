@@ -42,7 +42,7 @@ endif()
 file(GLOB_RECURSE GT3R_ENGINE_SOURCES CONFIGURE_DEPENDS
   ${CMAKE_SOURCE_DIR}/src/*.cpp
   ${CMAKE_SOURCE_DIR}/src/*.mm
-)
+  )
 list(FILTER GT3R_ENGINE_SOURCES EXCLUDE REGEX "/src/app/")
 
 # ios_files.mm uses manual Objective-C memory management.
@@ -59,10 +59,7 @@ elseif(NOT APPLE)
     PROPERTIES LANGUAGE CXX
   )
 endif()
-  ${CMAKE_SOURCE_DIR}/src/*.cpp
-  ${CMAKE_SOURCE_DIR}/src/*.mm
-)
-list(FILTER GT3R_ENGINE_SOURCES EXCLUDE REGEX "/src/app/")
+
 add_library(gt3r_engine STATIC ${GT3R_ENGINE_SOURCES})
 target_include_directories(gt3r_engine PUBLIC src)
 target_link_libraries(gt3r_engine PUBLIC SDL3::SDL3 ZLIB::ZLIB chdr-static)
