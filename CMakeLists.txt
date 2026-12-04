@@ -44,6 +44,25 @@ file(GLOB_RECURSE GT3R_ENGINE_SOURCES CONFIGURE_DEPENDS
   ${CMAKE_SOURCE_DIR}/src/*.mm
 )
 list(FILTER GT3R_ENGINE_SOURCES EXCLUDE REGEX "/src/app/")
+
+# ios_files.mm uses manual Objective-C memory management.
+if(IOS)
+  set_source_files_properties(
+    ${CMAKE_SOURCE_DIR}/src/platform/ios_files.mm
+    PROPERTIES COMPILE_FLAGS "-fno-objc-arc"
+  )
+elseif(NOT APPLE)
+  # The iOS-only Objective-C code is preprocessor-guarded.
+  # Compile the remaining platform stubs as ordinary C++ on non-Apple systems.
+  set_source_files_properties(
+    ${CMAKE_SOURCE_DIR}/src/platform/ios_files.mm
+    PROPERTIES LANGUAGE CXX
+  )
+endif()
+  ${CMAKE_SOURCE_DIR}/src/*.cpp
+  ${CMAKE_SOURCE_DIR}/src/*.mm
+)
+list(FILTER GT3R_ENGINE_SOURCES EXCLUDE REGEX "/src/app/")
 add_library(gt3r_engine STATIC ${GT3R_ENGINE_SOURCES})
 target_include_directories(gt3r_engine PUBLIC src)
 target_link_libraries(gt3r_engine PUBLIC SDL3::SDL3 ZLIB::ZLIB chdr-static)
