@@ -148,7 +148,7 @@ id content_types(const SDL_DialogFileFilter* filters, int count) {
             std::string ext = pattern.substr(at, end - at);
             at = end + 1;
             if (ext.empty()) continue;
-            id type = ext == "*" ? send(cls("UTType"), "typeWithIdentifier:", ns_string("public.data"))
+            id type = ext == "*" ? send(cls("UTType"), "typeWithIdentifier:", ns_string("public.item"))
                                  : send(cls("UTType"), "typeWithFilenameExtension:", ns_string(ext));
             if (type) call(types, "addObject:", type);
         }
